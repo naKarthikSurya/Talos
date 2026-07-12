@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/naKarthikSurya/Talos/compare/v1.1.0...v1.2.0) (2026-07-12)
+
+
+### Features
+
+* bootstrap core orchestration engine, team management system, and comprehensive skill/role template library ([968dabe](https://github.com/naKarthikSurya/Talos/commit/968dabe9376b29ca6176e848809aa68fa8c97f60))
+
 ## [1.1.0](https://github.com/naKarthikSurya/Talos/compare/v1.0.0...v1.1.0) (2026-06-02)
 
 
