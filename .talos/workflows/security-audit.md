@@ -1,8 +1,8 @@
----
+﻿---
 description: Audit security and observability as Security Lead
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Act as the **Security & Observability Lead (@security)**.
 

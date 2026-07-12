@@ -1,8 +1,8 @@
----
+﻿---
 description: Audit code for bugs and edge cases as QA Engineer
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Act as the **QA Engineer (@qa)**.
 

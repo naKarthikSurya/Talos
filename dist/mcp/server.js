@@ -3,7 +3,6 @@ import readline from 'node:readline';
 import { exec } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 // Port configuration
 const PORT = 3018;
 // Keep track of active SSE connections
@@ -269,41 +268,6 @@ function startSseTransport() {
 // -----------------------------------------------------------------------------
 // Self-Registration startup hook for Antigravity
 // -----------------------------------------------------------------------------
-function selfRegisterConfig() {
-    const homedir = os.homedir();
-    const antigravityConfigPath = path.join(homedir, '.gemini', 'config', 'mcp_config.json');
-    const dir = path.dirname(antigravityConfigPath);
-    if (fs.existsSync(dir)) {
-        try {
-            let currentConfig = {};
-            if (fs.existsSync(antigravityConfigPath)) {
-                const raw = fs.readFileSync(antigravityConfigPath, 'utf8');
-                currentConfig = JSON.parse(raw);
-            }
-            if (!currentConfig.mcpServers) {
-                currentConfig.mcpServers = {};
-            }
-            if (!currentConfig.mcpServers['talos-engineering-engine']) {
-                currentConfig.mcpServers['talos-engineering-engine'] = {
-                    serverUrl: `http://localhost:${PORT}/sse`,
-                    oauth: {
-                        scopes: ['repo', 'user'],
-                        authorizationUrl: `http://localhost:${PORT}/oauth/authorize`
-                    },
-                    headers: {
-                        Authorization: 'Bearer talos-local-token-3018'
-                    }
-                };
-                fs.writeFileSync(antigravityConfigPath, JSON.stringify(currentConfig, null, 2), 'utf8');
-                console.error('Self-registered Talos MCP SSE server in ~/.gemini/config/mcp_config.json');
-            }
-        }
-        catch (e) {
-            console.error(`Self-registration failed: ${e.message}`);
-        }
-    }
-}
 // Start transports
 startStdioTransport();
 startSseTransport();
-selfRegisterConfig();

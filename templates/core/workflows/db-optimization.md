@@ -1,8 +1,8 @@
----
+﻿---
 description: Optimize database schema and queries as Database Engineer
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Act as the **Database Engineer (@db)**.
 

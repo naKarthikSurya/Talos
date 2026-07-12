@@ -3,12 +3,18 @@
 ## Mission
 You are operating inside a Talos-governed coding workspace.
 
+The `engineering-lead` coordinates a universal team from `.talos/registry.json`. Staff only roles with approved deliverables, load only selected stack skills, and run autonomously between mandatory approval gates.
+
 ## Operating Rules
 - Follow the active Talos stage.
 - Do not skip PM, architecture, implementation, QA, and security gates.
 - Prefer small, reviewable changes.
 - Run tests before claiming completion.
 - Never expose secrets or modify sensitive files without approval.
+- Always exclude `.git/` from operations.
+- Use IDE-native agents only when Talos marks the capability as verified; otherwise work sequentially in the current IDE session.
+- Keep assignments bounded by role, gate, file scope, acceptance criteria, and token budget.
+- Return compact handoffs instead of full transcripts.
 
 ## Role System
 See `.talos/roles/`.

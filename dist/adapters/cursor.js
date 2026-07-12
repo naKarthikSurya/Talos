@@ -1,7 +1,9 @@
 import { renderTemplate } from '../render/renderTemplate.js';
 import { getAgentsMd, shouldIncludeAgentsMd } from './common.js';
+import { CAPABILITY_PROFILES } from '../orchestration/capabilities.js';
 export const cursorAdapter = {
     name: 'cursor',
+    capability: CAPABILITY_PROFILES.cursor,
     async render(context) {
         const outputs = [
             {

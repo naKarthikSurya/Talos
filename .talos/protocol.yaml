@@ -42,3 +42,17 @@ safety:
     - installing_dependencies
     - running_destructive_commands
     - changing_auth_or_security_code
+
+orchestration:
+  mode: auto
+  maxConcurrency: 3
+  modelPolicy: inherit
+  budgets:
+    taskTokens: 60000
+    assignmentTokens: 12000
+    warningPercent: 75
+    stopPercent: 95
+    handoffTokens: 800
+  context:
+    maxFiles: 20
+    maxExcerptLines: 240

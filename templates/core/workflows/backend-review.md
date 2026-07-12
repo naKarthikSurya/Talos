@@ -1,8 +1,8 @@
----
+﻿---
 description: Review backend code as Backend Engineer
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Act as the **Backend Engineer (@backend)**.
 

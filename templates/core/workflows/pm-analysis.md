@@ -1,8 +1,8 @@
----
+﻿---
 description: Analyze requirements as Product Manager
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Act as the **Product Manager (@pm)**.
 
@@ -38,7 +38,7 @@ Transform raw requirements into a structured, executable feature definition.
 - [ ] **Priority**: Are stories prioritized based on business value and technical complexity?
 
 After analyzing, provide:
-- **Consolidated Feature Spec**: The full content for `talos-control/feature.md`.
+- **Consolidated Feature Spec**: The full content for `.talos/feature.md`.
 - **MVP vs Future List**: Clear separation of what's in and what's out.
 - **Risk Assessment**: Potential blockers or dependencies.
 - **Stakeholder Questions**: Clarifications needed before proceeding to design.

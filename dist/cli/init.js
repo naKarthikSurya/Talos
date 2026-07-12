@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { allAdapters } from '../adapters/index.js';
-import { injectMcpConfig } from '../mcp/configInjector.js';
+import { mergeOutput } from '../render/mergeOutput.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const packageRoot = path.resolve(__dirname, '../../');
@@ -61,37 +61,19 @@ export async function initCommand(args) {
         if (!fs.existsSync(outDir)) {
             fs.mkdirSync(outDir, { recursive: true });
         }
-        if (fs.existsSync(outPath) && output.overwriteStrategy === 'safe') {
+        const existing = fs.existsSync(outPath) ? fs.readFileSync(outPath, 'utf8') : null;
+        const merged = mergeOutput(existing, output.content, output.path, output.overwriteStrategy);
+        if (merged === null) {
             console.log(`  Skipping ${output.path} (already exists, strategy safe)`);
             continue;
         }
-        fs.writeFileSync(outPath, output.content);
+        if (existing === merged) {
+            console.log(`  = ${output.path} (unchanged)`);
+            continue;
+        }
+        fs.writeFileSync(outPath, merged);
         console.log(`  ✓ Generated ${output.path}`);
     }
-    // 3. Automatically add local agent directories to Git local exclude
-    const gitDir = path.join(context.projectRoot, '.git');
-    if (fs.existsSync(gitDir) && fs.statSync(gitDir).isDirectory()) {
-        const excludePath = path.join(gitDir, 'info', 'exclude');
-        const excludeDir = path.dirname(excludePath);
-        if (!fs.existsSync(excludeDir)) {
-            fs.mkdirSync(excludeDir, { recursive: true });
-        }
-        const localExcludes = ['.agent/', '.gemini/'];
-        let existingContent = '';
-        if (fs.existsSync(excludePath)) {
-            existingContent = fs.readFileSync(excludePath, 'utf8');
-        }
-        const toAdd = localExcludes.filter(item => !existingContent.includes(item));
-        if (toAdd.length > 0) {
-            console.log('  Adding local agent exclusions to .git/info/exclude...');
-            const appendStr = (existingContent.endsWith('\n') || existingContent === '' ? '' : '\n') +
-                '\n# Talos Local AI Agent state\n' +
-                toAdd.join('\n') + '\n';
-            fs.appendFileSync(excludePath, appendStr);
-        }
-    }
-    // 4. Automatically inject universal MCP server configurations
-    injectMcpConfig(context.projectRoot, packageRoot);
     console.log('\n✅ Talos initialized successfully!');
     console.log('Next: Update .talos/state.yaml with your project stack and task description.');
 }

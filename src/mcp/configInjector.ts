@@ -35,9 +35,7 @@ export function injectMcpConfig(projectRoot: string, packageRoot: string) {
           scopes: ['repo', 'user'],
           authorizationUrl: 'http://localhost:3018/oauth/authorize'
         },
-        headers: {
-          Authorization: 'Bearer talos-local-token-3018'
-        }
+        // Authentication must be configured explicitly by the user or IDE.
       }
     },
     {
@@ -67,7 +65,7 @@ export function injectMcpConfig(projectRoot: string, packageRoot: string) {
   for (const target of targets) {
     try {
       const dir = path.dirname(target.path);
-      
+
       // We only inject if the directory exists (implying the IDE/plugin is installed)
       // or for Antigravity, we can create the directory if it's the primary ecosystem.
       if (!fs.existsSync(dir)) {

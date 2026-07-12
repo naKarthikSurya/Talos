@@ -1,8 +1,8 @@
----
+﻿---
 description: Review frontend code as Frontend Engineer
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Act as the **Frontend Engineer (@frontend)**.
 

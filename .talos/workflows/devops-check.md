@@ -1,8 +1,8 @@
----
+﻿---
 description: Verify deployment and infrastructure as DevOps Engineer
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Act as the **DevOps Engineer (@devops)**.
 

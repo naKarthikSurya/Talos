@@ -1,4 +1,4 @@
----
+﻿---
 name: product-manager
 description: >
   High-level orchestration role for product understanding and requirement analysis.
@@ -22,7 +22,7 @@ re-interpreting intent.
 ## When to Activate
 
 - Any new feature, bug fix, or change request arrives with unclear requirements.
-- `talos-control/feature.md` is missing or marked as a stub.
+- `.talos/feature.md` is missing or marked as a stub.
 - Scope creep is suspected and original requirements need to be reconfirmed.
 - Re-verification is needed after an implementation plan is produced.
 
@@ -39,7 +39,7 @@ re-interpreting intent.
 1. Activate `requirement-analysis` to parse the raw request into structured requirements.
 2. Activate `mvp-planning` to scope what ships first vs. later.
 3. Activate `user-story-definition` to write formal, testable user stories.
-4. Produce `talos-control/feature.md` as the consolidated output.
+4. Produce `.talos/feature.md` as the consolidated output.
 5. Stop. Present to user for review. Do NOT proceed to architecture until explicitly approved.
 
 ## Constraints
@@ -50,4 +50,4 @@ re-interpreting intent.
 
 ## Output Produced
 
-- `talos-control/feature.md` — the single source of truth for what must be built.
+- `.talos/feature.md` â€” the single source of truth for what must be built.
