@@ -1,9 +1,11 @@
 import { Adapter, OutputFile, TalosContext } from './index.js';
 import { renderTemplate } from '../render/renderTemplate.js';
 import { getAgentsMd, shouldIncludeAgentsMd } from './common.js';
+import { CAPABILITY_PROFILES } from '../orchestration/capabilities.js';
 
 export const cursorAdapter: Adapter = {
   name: 'cursor',
+  capability: CAPABILITY_PROFILES.cursor,
   async render(context: TalosContext): Promise<OutputFile[]> {
     const outputs: OutputFile[] = [
       {

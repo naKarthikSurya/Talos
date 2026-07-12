@@ -1,4 +1,4 @@
-# Rule: Frontend Developer Role
+﻿# Rule: Frontend Developer Role
 
 Applies to all tasks where the `frontend-developer` role is active.
 
@@ -8,20 +8,20 @@ These rules apply to all frontend implementation using React, Next.js, or Angula
 
 ## Framework Selection Rules
 
-- The active frontend framework is determined by `talos-control/state.json` → `stack.frontend`.
+- The active frontend framework is determined by `.talos/state.json` â†’ `stack.frontend`.
 - Only ONE framework skill may be active at a time per project.
 - Switching frameworks mid-project requires explicit user approval and an updated architecture document.
 
 ## Code Quality Rules
 
 - Components must have a single, clear responsibility. If a component exceeds 150 lines, extract sub-components.
-- Props must be typed with TypeScript interfaces — no `any` types in production code.
-- All API calls must be isolated in service/hook files — no `fetch`/`axios` calls directly in component bodies.
-- All loading, error, and empty states MUST be handled — incomplete state handling is a blocking review issue.
+- Props must be typed with TypeScript interfaces â€” no `any` types in production code.
+- All API calls must be isolated in service/hook files â€” no `fetch`/`axios` calls directly in component bodies.
+- All loading, error, and empty states MUST be handled â€” incomplete state handling is a blocking review issue.
 
 ## Performance Rules
 
-- Avoid re-creating objects or functions inline in JSX — use `useMemo` / `useCallback` / extract to constants.
+- Avoid re-creating objects or functions inline in JSX â€” use `useMemo` / `useCallback` / extract to constants.
 - Use `React.lazy` + `Suspense` for code-split route-level components.
 - Images must use optimized formats (WebP) and lazy loading.
 - No synchronous operations that block the main thread.
@@ -36,7 +36,7 @@ These rules apply to all frontend implementation using React, Next.js, or Angula
 ## Testing Rules
 
 - Every new component must have a unit test using React Testing Library.
-- Tests must target `data-testid` attributes — never CSS classes or element types.
+- Tests must target `data-testid` attributes â€” never CSS classes or element types.
 - Snapshots are NOT a substitute for behavioral tests.
 
 ## Artifact Rules

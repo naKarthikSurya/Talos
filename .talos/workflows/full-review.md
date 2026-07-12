@@ -1,8 +1,8 @@
----
+﻿---
 description: Run a full role-based project review
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Perform a comprehensive, multi-perspective project review. Follow this sequence strictly to ensure all layers are evaluated.
 
@@ -46,10 +46,10 @@ Perform a comprehensive, multi-perspective project review. Follow this sequence 
 
 # Full Project Review Report
 
-## 🏗️ Architectural Foundations
-## ⚙️ Backend & Data Layer
-## 🎨 Frontend & User Experience
-## 🛡️ Security & Observability
-## 🧪 Quality Assurance & Testing
-## 🚀 Final Priority Fix List (Consolidated)
+## ðŸ—ï¸ Architectural Foundations
+## âš™ï¸ Backend & Data Layer
+## ðŸŽ¨ Frontend & User Experience
+## ðŸ›¡ï¸ Security & Observability
+## ðŸ§ª Quality Assurance & Testing
+## ðŸš€ Final Priority Fix List (Consolidated)
 > Ranked by severity (P0: Critical, P1: High, P2: Normal)

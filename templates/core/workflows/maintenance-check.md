@@ -1,8 +1,8 @@
----
+﻿---
 description: Perform maintenance and support checks as Maintenance Engineer
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Act as the **Maintenance & Support Engineer (@maintenance)**.
 

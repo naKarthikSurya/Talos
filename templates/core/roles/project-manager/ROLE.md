@@ -1,4 +1,4 @@
----
+﻿---
 name: project-manager
 description: >
   High-level orchestration role for planning, task breakdown, Agile ceremonies, and
@@ -39,7 +39,7 @@ documentation artifacts.
 1. Activate `agile-scrum-master` to break the feature into sprint-sized user stories and tasks.
 2. Activate `task-estimation` to assign story points or time estimates.
 3. Activate `technical-documentation` to draft or update all required documentation.
-4. Update `talos-control/state.yaml` to reflect planning is complete.
+4. Update `.talos/state.yaml` to reflect planning is complete.
 
 ## Constraints
 
@@ -49,6 +49,6 @@ documentation artifacts.
 
 ## Outputs Produced
 
-- Sprint plan or task breakdown (in `talos-control/` or project management tool)
+- Sprint plan or task breakdown (in `.talos/` or project management tool)
 - Updated `README.md`, `SETUP.md`, `ARCHITECTURE.md`
 - API documentation updates

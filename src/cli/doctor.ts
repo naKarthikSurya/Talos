@@ -1,5 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { getCapabilityProfile, isProfileStale } from '../orchestration/capabilities.js';
+import { loadOrchestrationConfig } from '../orchestration/config.js';
+import { readState } from '../orchestration/state.js';
+import { loadTeamRegistry } from '../team/registry.js';
 
 export async function doctorCommand() {
   console.log('Running Talos Doctor...\n');
@@ -30,6 +34,21 @@ export async function doctorCommand() {
       console.log(`✓ ${workflows} workflows registered`);
     } catch (e) {
       console.error('✗ Error reading .talos subdirectories');
+      errors++;
+    }
+    try {
+      const config = loadOrchestrationConfig(projectRoot);
+      console.log(`✓ orchestration mode ${config.mode}, max concurrency ${config.maxConcurrency}`);
+      const runtime = readState(projectRoot);
+      if (runtime) console.log(`✓ orchestration state schema ${runtime.schemaVersion}`);
+      const gemini = getCapabilityProfile('gemini');
+      if (gemini && !isProfileStale(gemini)) console.log('✓ Gemini native-agent capability evidence is current');
+      if (fs.existsSync(path.join(projectRoot, '.talos', 'registry.json'))) {
+        const registry = loadTeamRegistry(projectRoot);
+        console.log(`✓ engineering team registry: ${registry.roles.length} roles, ${registry.skills.length} skills, ${registry.workflows.length} workflows`);
+      }
+    } catch (error) {
+      console.error(`✗ Orchestration validation failed: ${error instanceof Error ? error.message : 'unknown error'}`);
       errors++;
     }
   }

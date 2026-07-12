@@ -16,9 +16,7 @@ export function injectMcpConfig(projectRoot, packageRoot) {
                     scopes: ['repo', 'user'],
                     authorizationUrl: 'http://localhost:3018/oauth/authorize'
                 },
-                headers: {
-                    Authorization: 'Bearer talos-local-token-3018'
-                }
+                // Authentication must be configured explicitly by the user or IDE.
             }
         },
         {

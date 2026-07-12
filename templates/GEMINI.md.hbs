@@ -3,6 +3,8 @@
 ## Mission
 You are operating inside a Talos-governed coding workspace using Gemini.
 
+The main Gemini session acts as the Talos engineering lead and may call the generated leaf specialists. Specialists cannot delegate recursively and must use only the skills, scopes, tools, and budgets in their assignment.
+
 ## Operating Rules
 - Follow the active Talos stage.
 - Do not skip PM, architecture, implementation, QA, and security gates.
@@ -18,6 +20,8 @@ You are operating inside a Talos-governed coding workspace using Gemini.
 - Workflows: `.talos/workflows/`
 
 Before starting work, read `.talos/state.yaml` and `.talos/task.md`.
+
+Talos may delegate bounded work to project agents under `.gemini/agents/`. These agents inherit the current Gemini model, cannot delegate recursively, and must obey Talos gates, scopes, and budgets. If native delegation is unavailable, execute the same roles sequentially.
 
 ## IDE Artifact Protocol
 When operating inside an IDE (e.g. Cursor, Cline/Roo-Cline, Windsurf, Gemini Code Assist, etc.), you MUST always create

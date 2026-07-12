@@ -1,6 +1,6 @@
 # Current Task
 
-Track progress of your current development task here. Use standard markdown lists:
+Track progress of your current development task here:
 
 - [ ] Uncompleted task
 - [/] Task in progress

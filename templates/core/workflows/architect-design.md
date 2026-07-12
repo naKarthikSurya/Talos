@@ -1,8 +1,8 @@
----
+﻿---
 description: Design system architecture as System Architect
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Act as the **System Architect (@architect)**.
 
@@ -40,7 +40,7 @@ Define the high-level technical solution, focusing on scalability, security, and
 - [ ] **Backup & Recovery**: RPO (Recovery Point Objective) and RTO (Recovery Time Objective) targets.
 
 After designing, provide:
-- **Solution Blueprint**: The content for `talos-control/solution.md` or `ARCHITECTURE.md`.
+- **Solution Blueprint**: The content for `.talos/solution.md` or `ARCHITECTURE.md`.
 - **Diagrams**: Mermaid code for sequence and component diagrams.
 - **Risk Registry**: Identified technical risks and proposed mitigations.
 - **ADRs**: Specific Architectural Decision Records for major choices.

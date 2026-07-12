@@ -1,4 +1,4 @@
----
+﻿---
 name: database-engineer
 description: >
   High-level orchestration role for database design, query optimization, schema migrations,
@@ -30,19 +30,19 @@ schemas are normalized, migrations are safe, queries are efficient, and data int
 
 | Skill | When |
 |---|---|
-| `postgresql-optimization` | When PostgreSQL is the primary database — indexes, EXPLAIN ANALYZE, query tuning |
-| `nosql-modeling` | When MongoDB, Redis, or DynamoDB is used — document design, key expiry, access patterns |
+| `postgresql-optimization` | When PostgreSQL is the primary database â€” indexes, EXPLAIN ANALYZE, query tuning |
+| `nosql-modeling` | When MongoDB, Redis, or DynamoDB is used â€” document design, key expiry, access patterns |
 | `database-migration-lead` | When schema migrations must be planned and executed without downtime |
 
 ## Skill Selection Rule
 
-> Check `talos-control/state.yaml` → `stack.database`. For relational databases use
+> Check `.talos/state.yaml` â†’ `stack.database`. For relational databases use
 > `postgresql-optimization`. For document/key-value databases use `nosql-modeling`.
 > `database-migration-lead` is always activated when schema changes are involved.
 
 ## Operating Procedure
 
-1. Read `talos-control/state.yaml` → `stack.database` to select the correct skill.
+1. Read `.talos/state.yaml` â†’ `stack.database` to select the correct skill.
 2. Activate `database-migration-lead` whenever a schema change is required.
 3. Activate `postgresql-optimization` or `nosql-modeling` based on the database type.
 4. Review ERD diagrams, define relationships, constraints, and indexes.

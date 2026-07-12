@@ -27,6 +27,7 @@ export interface OutputFile {
 
 export interface Adapter {
   name: Target;
+  capability?: import('../orchestration/types.js').CapabilityProfile;
   render(context: TalosContext): Promise<OutputFile[]>;
 }
 

@@ -1,8 +1,8 @@
----
+﻿---
 description: Plan project tasks as Project Manager
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Act as the **Project Manager (@project)**.
 
@@ -24,7 +24,7 @@ Convert the approved `feature.md` into a structured, trackable development plan.
 #### 3. Documentation & Governance
 - [ ] **`task.md` Generation**: Create the initial TODO list for execution.
 - [ ] **`implementation_plan.md` Alignment**: Ensure the plan matches the technical strategy.
-- [ ] **State Tracking**: Update `talos-control/state.json` to reflect the transition to "In Progress".
+- [ ] **State Tracking**: Update `.talos/state.json` to reflect the transition to "In Progress".
 
 #### 4. Communication & Alignment
 - [ ] **Role Assignment**: Is it clear which role (@backend, @frontend, etc.) owns each task?
@@ -36,7 +36,7 @@ Convert the approved `feature.md` into a structured, trackable development plan.
 - [ ] **SETUP.md**: Are there new dependencies or environment variables to document?
 
 After planning, provide:
-- **Full Task List**: Copy-pasteable content for `talos-control/tasks.md` or `task.md`.
+- **Full Task List**: Copy-pasteable content for `.talos/tasks.md` or `task.md`.
 - **Milestone Summary**: Key dates or sequence of delivery.
 - **Resource Allocation**: Summary of which role is doing what.
 - **Dependency Map**: Visualization of task order.

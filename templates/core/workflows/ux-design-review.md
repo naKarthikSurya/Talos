@@ -1,8 +1,8 @@
----
+﻿---
 description: Review UX/UI design as Designer
 ---
 
-Read `.agents/agents.md`.
+Read `.talos/agents.md`.
 
 Act as the **UX/UI Designer (@designer)**.
 
