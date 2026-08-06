@@ -1,6 +1,0 @@
----
-description: Talos direct-delivery rules
-alwaysApply: true
----
-
-Work from the user's current request and relevant repository files. Select only needed roles and skills from `.talos/registry.json`. Do not require `state.yaml`. The only durable delivery artifacts are `.talos/implementation_plan.md`, `.talos/task_list.md`, and `.talos/final_walkthrough.md`; do not create any others. Keep context compact, enforce least-privilege paths/tools/MCPs, never expose secrets or access `.git/`, and run relevant tests before completion.
