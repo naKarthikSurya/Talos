@@ -21,7 +21,7 @@ These rules govern sprint planning, backlog management, documentation, and task 
 ## Documentation Rules
 
 - Documentation is NOT optional. Every shipped feature must update: README, API docs, or setup guide.
-- Documentation must be written using Antigravity Artifacts — NOT stored as loose markdown files outside the artifact system.
+- Delivery tracking must stay in `.talos/task_list.md`; update product documentation only when the implementation itself requires it.
 - The README must always allow a new developer to run the project locally without verbal assistance.
 
 ## Agile Process Rules
@@ -32,5 +32,5 @@ These rules govern sprint planning, backlog management, documentation, and task 
 
 ## Artifact Rules
 
-- Sprint plans, task breakdowns, and milestone documents MUST be created as Antigravity Artifacts.
-- Documentation artifacts (README, API docs, architecture docs) must be linked from the artifact index.
+- Put the execution checklist and milestones only in `.talos/task_list.md`.
+- Put requirements and design context only in `.talos/implementation_plan.md`; do not create an artifact index.

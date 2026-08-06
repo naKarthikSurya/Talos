@@ -1,292 +1,229 @@
 import http from 'node:http';
-import readline from 'node:readline';
-import { exec } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { promisify } from 'node:util';
+import { pathToFileURL } from 'node:url';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import * as z from 'zod/v4';
+import { DELIVERY_ARTIFACT_PATHS } from '../orchestration/artifacts.js';
+import { readState, updateAssignmentStatus } from '../orchestration/state.js';
+import { initializeTelemetry, readMetricSnapshot, readStoredSpans, recordTelemetryEvent, setTelemetryGauge, withTelemetrySpan } from '../telemetry/index.js';
+import { addMcpServer, readMcpRegistry, removeMcpServer, setMcpServerEnabled } from './registry.js';
+import { readAiConfiguration } from '../config/ai.js';
 
-// Port configuration
-const PORT = 3018;
+const execFileAsync = promisify(execFile);
+const VERSION = '1.2.0';
+const projectRoot = process.env.TALOS_WORKSPACE_ROOT || process.cwd();
 
-// Keep track of active SSE connections
-const activeConnections = new Map<string, http.ServerResponse>();
+function option(name: string, fallback?: string): string | undefined {
+  const index = process.argv.indexOf(name);
+  return index >= 0 ? process.argv[index + 1] : fallback;
+}
 
-// Handle standard MCP tool executions
-async function handleToolCall(name: string, args: any): Promise<any> {
-  switch (name) {
-    case 'git_status':
-      return new Promise((resolve) => {
-        exec('git status --short', (err, stdout, stderr) => {
-          if (err) {
-            resolve({ content: [{ type: 'text', text: `Error: ${stderr || err.message}` }] });
-          } else {
-            resolve({ content: [{ type: 'text', text: stdout || 'No changes or not in a git repository.' }] });
-          }
-        });
-      });
+function structured(data: Record<string, unknown>, isError = false) {
+  return { isError, content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }], structuredContent: data };
+}
 
-    case 'preservation_checkpoint': {
-      const projectRoot = process.cwd();
-      const checkpointDir = path.join(projectRoot, '.talos', 'checkpoints');
-      if (!fs.existsSync(checkpointDir)) {
-        fs.mkdirSync(checkpointDir, { recursive: true });
-      }
+function requireConfirmation(confirm: boolean): void {
+  if (!confirm) throw new Error('This MCP registry mutation requires explicit confirmation');
+}
 
-      // Simple implementation of checkpoint serialization
-      const checkpoint = {
-        timestamp: new Date().toISOString(),
-        files: [] as Array<{ path: string; content: string }>
-      };
+export function createTalosMcpServer(workspaceRoot = projectRoot): McpServer {
+  const server = new McpServer({ name: 'talos-engineering-engine', version: VERSION }, { capabilities: { tools: { listChanged: true } } });
 
-      try {
-        const checkpointPath = path.join(checkpointDir, 'checkpoint.json');
-        fs.writeFileSync(checkpointPath, JSON.stringify(checkpoint, null, 2), 'utf8');
-        return { content: [{ type: 'text', text: `Success: Checkpoint saved at ${checkpointPath}` }] };
-      } catch (err: any) {
-        return { content: [{ type: 'text', text: `Error: Failed to write checkpoint: ${err.message}` }] };
-      }
-    }
+  server.registerTool('talos_status', {
+    description: 'Read the current Talos workflow and assignment status',
+    inputSchema: {},
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  }, async () => withTelemetrySpan('talos.mcp.tool.call', { 'talos.tool.name': 'talos_status' }, () => {
+    const state = readState(workspaceRoot);
+    return structured({ state: state ?? null });
+  }));
 
-    case 'restore_checkpoint': {
-      const projectRoot = process.cwd();
-      const checkpointPath = path.join(projectRoot, '.talos', 'checkpoints', 'checkpoint.json');
-      if (!fs.existsSync(checkpointPath)) {
-        return { content: [{ type: 'text', text: 'Error: No active checkpoint found.' }] };
-      }
+  server.registerTool('talos_list_agents', {
+    description: 'List selected Talos agents and their current execution status',
+    inputSchema: {},
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  }, async () => withTelemetrySpan('talos.mcp.tool.call', { 'talos.tool.name': 'talos_list_agents' }, () => {
+    const state = readState(workspaceRoot);
+    const agents = state?.assignments.map(item => ({ id: item.id, role: item.role, provider: item.provider ?? state.target, model: item.model ?? 'inherit', status: item.status, execution: item.execution, budget: item.budget.tokenLimit })) ?? [];
+    return structured({ agents });
+  }));
 
-      return { content: [{ type: 'text', text: 'Success: Active workspace restored to checkpoint state.' }] };
-    }
+  server.registerTool('talos_report_agent_status', {
+    description: 'Report a bounded lifecycle transition for a planned Talos agent assignment',
+    inputSchema: { assignmentId: z.string(), status: z.enum(['pending', 'running', 'paused', 'completed', 'failed', 'blocked']) },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  }, async ({ assignmentId, status }) => withTelemetrySpan('talos.agent.status.changed', {
+    'talos.agent.id': assignmentId,
+    'talos.agent.status': status,
+  }, () => {
+    const state = updateAssignmentStatus(workspaceRoot, assignmentId, status);
+    setTelemetryGauge('agents.active', state.assignments.filter(item => item.status === 'running').length);
+    setTelemetryGauge('agents.pending', state.assignments.filter(item => item.status === 'pending').length);
+    return structured({ assignment: state.assignments.find(item => item.id === assignmentId)! });
+  }));
 
-    case 'compact_context': {
-      const tokenLimit = args.tokenLimit || 100000;
-      return {
-        content: [{
-          type: 'text',
-          text: `Success: Active context compacted. Budget: ${tokenLimit} tokens. Pruned early execution logs.`
-        }]
-      };
-    }
+  server.registerTool('talos_get_metrics', {
+    description: 'Read privacy-safe Talos workflow, agent, MCP, and tool metrics',
+    inputSchema: {},
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  }, async () => withTelemetrySpan('talos.mcp.tool.call', { 'talos.tool.name': 'talos_get_metrics' }, () => structured({ metrics: readMetricSnapshot(workspaceRoot) })));
 
-    default:
-      return {
-        isError: true,
-        content: [{ type: 'text', text: `Error: Unknown tool "${name}"` }]
-      };
+  server.registerTool('talos_get_recent_traces', {
+    description: 'Read recent privacy-safe Talos OTEL span summaries',
+    inputSchema: { limit: z.number().int().min(1).max(500).default(100) },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  }, async ({ limit }) => withTelemetrySpan('talos.mcp.tool.call', { 'talos.tool.name': 'talos_get_recent_traces' }, () => structured({ spans: readStoredSpans(workspaceRoot, limit) })));
+
+  server.registerTool('talos_get_ai_configuration', {
+    description: 'Read Talos host-OAuth provider, model, and role-routing configuration without credentials',
+    inputSchema: {},
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  }, async () => withTelemetrySpan('talos.mcp.tool.call', { 'talos.tool.name': 'talos_get_ai_configuration' }, () => structured({ configuration: readAiConfiguration(workspaceRoot) })));
+
+  server.registerTool('talos_list_mcp_servers', {
+    description: 'List governed MCP server registrations and authorization modes',
+    inputSchema: {},
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  }, async () => withTelemetrySpan('talos.mcp.tool.call', { 'talos.tool.name': 'talos_list_mcp_servers' }, () => structured({ servers: readMcpRegistry(workspaceRoot) })));
+
+  server.registerTool('talos_list_artifacts', {
+    description: 'List the three allowed Talos delivery artifacts and whether they exist',
+    inputSchema: {},
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  }, async () => structured({ artifacts: DELIVERY_ARTIFACT_PATHS.map(relative => ({ path: relative, exists: fs.existsSync(path.join(workspaceRoot, relative)) })) }));
+
+  server.registerTool('git_status', {
+    description: 'Read bounded git status output for the current workspace',
+    inputSchema: {},
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  }, async () => withTelemetrySpan('talos.mcp.tool.call', { 'talos.tool.name': 'git_status' }, async () => {
+    const { stdout } = await execFileAsync('git', ['status', '--short'], { cwd: workspaceRoot, timeout: 10_000, maxBuffer: 256 * 1024 });
+    return structured({ status: stdout.slice(0, 100_000) });
+  }));
+
+  server.registerTool('talos_add_mcp_server', {
+    description: 'Register an MCP server after explicit human confirmation; credentials are never accepted',
+    inputSchema: {
+      id: z.string(), name: z.string(), transport: z.enum(['stdio', 'streamable-http']), enabled: z.boolean().default(false),
+      command: z.string().optional(), args: z.array(z.string()).max(30).optional(), url: z.string().optional(),
+      authorization: z.enum(['none', 'oauth']).default('none'), allowedRoles: z.array(z.string()).max(30).default([]),
+      allowedTools: z.array(z.string()).max(100).default([]), approval: z.enum(['read-only', 'always']).default('always'), confirm: z.boolean(),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  }, async ({ confirm, ...input }) => withTelemetrySpan('talos.mcp.registry.add', { 'talos.mcp.server.id': input.id }, () => {
+    requireConfirmation(confirm);
+    const serverRecord = addMcpServer(workspaceRoot, input);
+    const servers = readMcpRegistry(workspaceRoot);
+    setTelemetryGauge('mcp.servers.enabled', servers.filter(item => item.enabled).length);
+    return structured({ server: serverRecord });
+  }));
+
+  server.registerTool('talos_set_mcp_server_enabled', {
+    description: 'Enable or disable a registered MCP server after explicit human confirmation',
+    inputSchema: { id: z.string(), enabled: z.boolean(), confirm: z.boolean() },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  }, async ({ id, enabled, confirm }) => withTelemetrySpan('talos.mcp.registry.toggle', { 'talos.mcp.server.id': id, 'talos.mcp.server.enabled': enabled }, () => {
+    requireConfirmation(confirm);
+    const serverRecord = setMcpServerEnabled(workspaceRoot, id, enabled);
+    const servers = readMcpRegistry(workspaceRoot);
+    setTelemetryGauge('mcp.servers.enabled', servers.filter(item => item.enabled).length);
+    return structured({ server: serverRecord });
+  }));
+
+  server.registerTool('talos_remove_mcp_server', {
+    description: 'Remove a non-built-in MCP server registration after explicit human confirmation',
+    inputSchema: { id: z.string(), confirm: z.boolean() },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  }, async ({ id, confirm }) => withTelemetrySpan('talos.mcp.registry.remove', { 'talos.mcp.server.id': id }, () => {
+    requireConfirmation(confirm);
+    removeMcpServer(workspaceRoot, id);
+    const servers = readMcpRegistry(workspaceRoot);
+    setTelemetryGauge('mcp.servers.enabled', servers.filter(item => item.enabled).length);
+    return structured({ removed: id });
+  }));
+
+  return server;
+}
+
+async function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for await (const chunk of req) {
+    const buffer = Buffer.from(chunk);
+    total += buffer.length;
+    if (total > 1024 * 1024) throw new Error('MCP request exceeds 1 MiB');
+    chunks.push(buffer);
   }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-// -----------------------------------------------------------------------------
-// stdio Transport Implementation
-// -----------------------------------------------------------------------------
-function startStdioTransport() {
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-    terminal: false
-  });
+export interface McpHttpInstance { server: http.Server; url: string; close(): Promise<void> }
 
-  rl.on('line', async (line) => {
+export async function startMcpHttpServer(options: { root?: string; host?: string; port?: number } = {}): Promise<McpHttpInstance> {
+  const root = path.resolve(options.root ?? projectRoot);
+  const host = options.host ?? '127.0.0.1';
+  const port = options.port ?? 3018;
+  if (!['127.0.0.1', '::1', 'localhost'].includes(host)) throw new Error('Talos MCP HTTP transport only binds to the local machine');
+  if (!Number.isSafeInteger(port) || port < 0 || port > 65535) throw new Error('Invalid MCP port');
+  const listener = http.createServer(async (req, res) => {
+    if (req.url !== '/mcp') { res.writeHead(404).end('Not Found'); return; }
+    const origin = req.headers.origin;
+    const allowedOrigins = new Set([`http://${host}:${port}`, `http://127.0.0.1:${port}`, `http://localhost:${port}`]);
+    if (origin && !allowedOrigins.has(origin)) { res.writeHead(403).end('Forbidden origin'); return; }
+    if (req.method !== 'POST') {
+      res.writeHead(405, { 'Content-Type': 'application/json', Allow: 'POST' });
+      res.end(JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed' }, id: null }));
+      return;
+    }
     try {
-      const request = JSON.parse(line);
-      if (request.method === 'initialize') {
-        const response = {
-          jsonrpc: '2.0',
-          id: request.id,
-          result: {
-            protocolVersion: '2024-11-05',
-            capabilities: { tools: {} },
-            serverInfo: { name: 'talos-engineering-engine', version: '1.0.7' }
-          }
-        };
-        console.log(JSON.stringify(response));
-      } else if (request.method === 'tools/list') {
-        const response = {
-          jsonrpc: '2.0',
-          id: request.id,
-          result: {
-            tools: [
-              {
-                name: 'git_status',
-                description: 'Get active git changes in the workspace',
-                inputSchema: { type: 'object', properties: {} }
-              },
-              {
-                name: 'preservation_checkpoint',
-                description: 'Checkpoint active workspace buffers prior to executing turns',
-                inputSchema: { type: 'object', properties: {} }
-              },
-              {
-                name: 'restore_checkpoint',
-                description: 'Restore uncommitted workspace state from the latest checkpoint',
-                inputSchema: { type: 'object', properties: {} }
-              },
-              {
-                name: 'compact_context',
-                description: 'Compact conversational turn history based on token budgets',
-                inputSchema: {
-                  type: 'object',
-                  properties: {
-                    tokenLimit: { type: 'number', description: 'Trigger threshold for token budget' }
-                  }
-                }
-              }
-            ]
-          }
-        };
-        console.log(JSON.stringify(response));
-      } else if (request.method === 'tools/call') {
-        const { name, arguments: args } = request.params;
-        const result = await handleToolCall(name, args);
-        const response = {
-          jsonrpc: '2.0',
-          id: request.id,
-          result
-        };
-        console.log(JSON.stringify(response));
-      }
-    } catch (e: any) {
-      // Ignore parse errors or invalid jsonrpc frames
+      const body = await readJsonBody(req);
+      const server = createTalosMcpServer(root);
+      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+      await server.connect(transport);
+      await transport.handleRequest(req, res, body);
+      res.on('close', () => { void transport.close(); void server.close(); });
+    } catch (error) {
+      await recordTelemetryEvent('talos.mcp.transport.error', { 'error.type': error instanceof Error ? error.name : 'Error' });
+      if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'application/json' });
+      if (!res.writableEnded) res.end(JSON.stringify({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal server error' }, id: null }));
     }
   });
+  await new Promise<void>((resolve, reject) => listener.once('error', reject).listen(port, host, resolve));
+  const address = listener.address();
+  const actualPort = typeof address === 'object' && address ? address.port : port;
+  return {
+    server: listener,
+    url: `http://${host}:${actualPort}/mcp`,
+    close: () => new Promise<void>((resolve, reject) => listener.close(error => error ? reject(error) : resolve())),
+  };
 }
 
-// -----------------------------------------------------------------------------
-// SSE Transport Implementation (HTTP Server)
-// -----------------------------------------------------------------------------
-function startSseTransport() {
-  const server = http.createServer(async (req, res) => {
-    // Basic CORS headers
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-
-    if (req.method === 'OPTIONS') {
-      res.writeHead(204);
-      res.end();
-      return;
-    }
-
-    const url = new URL(req.url || '', `http://localhost:${PORT}`);
-
-    if (req.method === 'GET' && url.pathname === '/sse') {
-      // Initialize Server-Sent Events stream
-      res.writeHead(200, {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive'
-      });
-
-      const connectionId = Math.random().toString(36).substring(2, 15);
-      activeConnections.set(connectionId, res);
-
-      // Send endpoint location as per MCP spec
-      res.write(`event: endpoint\ndata: /api/mcp?connectionId=${connectionId}\n\n`);
-
-      req.on('close', () => {
-        activeConnections.delete(connectionId);
-      });
-      return;
-    }
-
-    if (req.method === 'POST' && url.pathname === '/api/mcp') {
-      const connectionId = url.searchParams.get('connectionId');
-      if (!connectionId || !activeConnections.has(connectionId)) {
-        res.writeHead(400, { 'Content-Type': 'text/plain' });
-        res.end('Missing or invalid connectionId');
-        return;
-      }
-
-      let body = '';
-      req.on('data', chunk => { body += chunk; });
-      req.on('end', async () => {
-        try {
-          const request = JSON.parse(body);
-          const sseResponse = activeConnections.get(connectionId);
-
-          if (!sseResponse) {
-            res.writeHead(400, { 'Content-Type': 'text/plain' });
-            res.end('SSE Connection closed');
-            return;
-          }
-
-          if (request.method === 'initialize') {
-            const response = {
-              jsonrpc: '2.0',
-              id: request.id,
-              result: {
-                protocolVersion: '2024-11-05',
-                capabilities: { tools: {} },
-                serverInfo: { name: 'talos-engineering-engine-sse', version: '1.0.7' }
-              }
-            };
-            sseResponse.write(`data: ${JSON.stringify(response)}\n\n`);
-          } else if (request.method === 'tools/list') {
-            const response = {
-              jsonrpc: '2.0',
-              id: request.id,
-              result: {
-                tools: [
-                  {
-                    name: 'git_status',
-                    description: 'Get active git changes in the workspace',
-                    inputSchema: { type: 'object', properties: {} }
-                  },
-                  {
-                    name: 'preservation_checkpoint',
-                    description: 'Checkpoint active workspace buffers prior to executing turns',
-                    inputSchema: { type: 'object', properties: {} }
-                  },
-                  {
-                    name: 'restore_checkpoint',
-                    description: 'Restore uncommitted workspace state from the latest checkpoint',
-                    inputSchema: { type: 'object', properties: {} }
-                  },
-                  {
-                    name: 'compact_context',
-                    description: 'Compact conversational turn history based on token budgets',
-                    inputSchema: {
-                      type: 'object',
-                      properties: {
-                        tokenLimit: { type: 'number', description: 'Trigger threshold for token budget' }
-                      }
-                    }
-                  }
-                ]
-              }
-            };
-            sseResponse.write(`data: ${JSON.stringify(response)}\n\n`);
-          } else if (request.method === 'tools/call') {
-            const { name, arguments: args } = request.params;
-            const result = await handleToolCall(name, args);
-            const response = {
-              jsonrpc: '2.0',
-              id: request.id,
-              result
-            };
-            sseResponse.write(`data: ${JSON.stringify(response)}\n\n`);
-          }
-
-          res.writeHead(200, { 'Content-Type': 'text/plain' });
-          res.end('OK');
-        } catch (e: any) {
-          res.writeHead(500, { 'Content-Type': 'text/plain' });
-          res.end(`Server Error: ${e.message}`);
-        }
-      });
-      return;
-    }
-
-    res.writeHead(404, { 'Content-Type': 'text/plain' });
-    res.end('Not Found');
-  });
-
-  server.listen(PORT, () => {
-    console.error(`Talos SSE Server running on port ${PORT}`);
-  });
+async function main(): Promise<void> {
+  initializeTelemetry(projectRoot);
+  const transport = option('--transport', process.env.TALOS_MCP_TRANSPORT || 'stdio');
+  if (transport === 'http') {
+    const host = option('--host', process.env.TALOS_MCP_HOST || '127.0.0.1')!;
+    if (!['127.0.0.1', '::1', 'localhost'].includes(host)) throw new Error('Talos MCP HTTP transport only binds to the local machine');
+    const port = Number(option('--port', process.env.TALOS_MCP_PORT || '3018'));
+    if (!Number.isSafeInteger(port) || port < 1 || port > 65535) throw new Error('Invalid MCP port');
+    const instance = await startMcpHttpServer({ root: projectRoot, host, port });
+    console.error(`Talos MCP Streamable HTTP server: ${instance.url}`);
+    return;
+  }
+  if (transport !== 'stdio') throw new Error('MCP transport must be stdio or http');
+  const server = createTalosMcpServer();
+  await server.connect(new StdioServerTransport());
+  console.error('Talos MCP server running on stdio');
 }
 
-// -----------------------------------------------------------------------------
-// Self-Registration startup hook for Antigravity
-// -----------------------------------------------------------------------------
-// Start transports
-startStdioTransport();
-startSseTransport();
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch(error => {
+    console.error(`Talos MCP server failed: ${error instanceof Error ? error.message : 'unknown error'}`);
+    process.exitCode = 1;
+  });
+}

@@ -30,12 +30,7 @@ export function injectMcpConfig(projectRoot: string, packageRoot: string) {
       name: 'Antigravity',
       path: path.join(homedir, '.gemini', 'config', 'mcp_config.json'),
       config: {
-        serverUrl: 'http://localhost:3018/sse',
-        oauth: {
-          scopes: ['repo', 'user'],
-          authorizationUrl: 'http://localhost:3018/oauth/authorize'
-        },
-        // Authentication must be configured explicitly by the user or IDE.
+        serverUrl: 'http://127.0.0.1:3018/mcp',
       }
     },
     {

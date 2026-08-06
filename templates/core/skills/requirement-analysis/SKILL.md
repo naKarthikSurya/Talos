@@ -15,12 +15,12 @@ non-functional requirements.
 ## When to Use
 
 - A new feature or task has been requested and no formal specification exists.
-- An existing `feature.md` is incomplete or ambiguous.
+- An existing `implementation_plan.md` is incomplete or ambiguous.
 
 ## Inputs Expected
 
 - Raw user task description (from conversation or issue tracker)
-- Any existing `feature.md`, wireframes, or context files
+- Any existing `implementation_plan.md`, wireframes, or context files
 
 ## Operating Procedure
 

@@ -83,7 +83,7 @@ describe('POST /api/v1/payments', () => {
 
 ## Operating Procedure
 
-1. For each acceptance criterion in `feature.md`, write at least one test.
+1. For each acceptance criterion in `implementation_plan.md`, write at least one test.
 2. Write the happy path test first.
 3. Write failure/edge case tests (invalid input, missing auth, not found).
 4. Run coverage report and fill gaps above the threshold.

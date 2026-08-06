@@ -1,20 +1,10 @@
-# Talos Agent Workspace Protocol
+# Talos Direct-Delivery Workspace
 
-## Mission
-You are operating inside a Talos-governed coding workspace using Claude Code.
+Work directly from the user's current request and relevant repository files. Do not require `state.yaml`. The only durable delivery artifacts are `@.talos/implementation_plan.md`, `@.talos/task_list.md`, and `@.talos/final_walkthrough.md`.
 
-## Operating Rules
-- Follow the active Talos stage.
-- Do not skip PM, architecture, implementation, QA, and security gates.
-- Prefer small, reviewable changes.
-- Run tests before claiming completion.
-- Never expose secrets or modify sensitive files without approval.
-
-## Core Talos Files
-- Rules: @.talos/protocol.yaml
-- State: @.talos/state.yaml
-- Task: @.talos/task.md
-- Roles: @.talos/roles/
-- Workflows: @.talos/workflows/
-
-Before starting work, read `@.talos/state.yaml` and `@.talos/task.md`.
+- Select only needed roles and skills from `@.talos/registry.json`.
+- Keep supplied context compact and scoped to the task.
+- Respect path, tool, MCP, budget, and approval limits.
+- Never expose secrets, inspect provider credentials, or access `.git/`.
+- Run relevant tests before completion.
+- Do not create feature, solution, contract, status, review, or other progress artifacts.

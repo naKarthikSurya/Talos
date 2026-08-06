@@ -44,7 +44,7 @@ behaves correctly under expected and unexpected conditions.
 
 ## Constraints
 
-- Must test ALL acceptance criteria defined in `feature.md`.
+- Must test ALL acceptance criteria defined in `implementation_plan.md`.
 - Must include at least one negative/failure test case per feature.
 - Must not merge code with failing tests.
 - Coverage threshold: minimum 80% for critical paths.

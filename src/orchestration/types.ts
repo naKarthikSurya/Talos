@@ -44,12 +44,14 @@ export interface AgentAssignment {
   taskId: string;
   stage: string;
   role: string;
+  provider?: TalosTarget;
+  model?: string;
   objective: string;
   acceptanceCriteria: string[];
   readScopes: string[];
   writeScopes: string[];
   dependencies: string[];
-  context: { artifacts: string[]; files: string[]; handoffs: string[] };
+  context: { files: string[]; handoffs: string[] };
   budget: {
     tokenLimit: number;
     warningPercent: number;

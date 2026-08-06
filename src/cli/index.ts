@@ -4,12 +4,17 @@ import { detectCommand } from './detect.js';
 import { syncCommand } from './sync.js';
 import { planCommand, resumeCommand, statusCommand } from './orchestration.js';
 import { teamCommand, workflowStatusCommand } from './team.js';
+import { dashboardCommand } from './dashboard.js';
+import { initializeTelemetry, shutdownTelemetry, withTelemetrySpan } from '../telemetry/index.js';
+import { startCommand } from './start.js';
 
 export async function run() {
   const args = process.argv.slice(2);
   const command = args[0];
-
-  switch (command) {
+  initializeTelemetry(process.cwd());
+  try {
+    await withTelemetrySpan('talos.cli.command', { 'talos.command': command ?? 'help' }, async () => {
+      switch (command) {
     case 'init':
       await initCommand(args);
       break;
@@ -39,17 +44,29 @@ export async function run() {
       if (args[1] !== 'status') throw new Error('Usage: talos workflow status');
       await workflowStatusCommand();
       break;
+    case 'dashboard':
+      await dashboardCommand(args);
+      break;
+    case 'start':
+      await startCommand(args);
+      break;
     default:
       console.log('Usage:');
       console.log('  talos init [--target <target>] [--with-agents] [--no-agents]');
       console.log('  talos doctor');
       console.log('  talos detect');
       console.log('  talos sync [--target all]');
-      console.log('  talos plan [--target <target>] [--role <role>] [--objective <text>] [--read <paths>] [--write <paths>]');
+      console.log('  talos plan --objective <text> [--task <id>] [--target <target>] [--role <role>] [--read <paths>] [--write <paths>]');
       console.log('  talos status');
       console.log('  talos resume');
-      console.log('  talos team --stack <profiles> --components <components> [--features <signals>] [--target <target>] [--product] [--explain]');
+      console.log('  talos team --task <id> --stack <profiles> --components <components> [--features <signals>] [--target <target>] [--product] [--explain]');
       console.log('  talos workflow status');
+      console.log('  talos dashboard [--host 127.0.0.1] [--port 3417]');
+      console.log('  talos start [--host 127.0.0.1] [--dashboard-port 3417] [--mcp-port 3018]');
       break;
+      }
+    });
+  } finally {
+    await shutdownTelemetry();
   }
 }

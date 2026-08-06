@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { allAdapters } from '../adapters/index.js';
 import { mergeOutput } from '../render/mergeOutput.js';
+import { excludeTalosFromGit } from '../install/gitExclude.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const packageRoot = path.resolve(__dirname, '../../');
@@ -39,7 +40,9 @@ export async function initCommand(args) {
         adaptersToRun = allAdapters.filter(a => a.name === target);
     }
     else if (target === 'antigravity') {
-        adaptersToRun = allAdapters.filter(a => a.name === 'antigravity' || a.name === 'obsidian');
+        // Antigravity consumes Gemini-compatible workspace settings and native
+        // agent definitions, but must not generate the optional Obsidian vault.
+        adaptersToRun = allAdapters.filter(a => a.name === 'gemini' || a.name === 'antigravity');
     }
     else if (target === 'obsidian') {
         adaptersToRun = allAdapters.filter(a => a.name === 'obsidian');
@@ -74,6 +77,9 @@ export async function initCommand(args) {
         fs.writeFileSync(outPath, merged);
         console.log(`  ✓ Generated ${output.path}`);
     }
+    const excludeFile = excludeTalosFromGit(context.projectRoot, pendingOutputs.keys());
+    if (excludeFile)
+        console.log('  ✓ Kept Talos workspace files out of this project’s Git history');
     console.log('\n✅ Talos initialized successfully!');
-    console.log('Next: Update .talos/state.yaml with your project stack and task description.');
+    console.log('Next: Run talos plan --objective "<your task>" to create a compact execution plan.');
 }

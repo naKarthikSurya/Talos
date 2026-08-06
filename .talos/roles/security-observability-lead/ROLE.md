@@ -40,4 +40,4 @@ against known attack vectors and engineers have logs, metrics, and alerts to det
 
 ## Outputs Produced
 
-- `security_review.md`, logging/monitoring configs, Sentry configuration
+- `implementation_plan.md`, logging/monitoring configs, Sentry configuration

@@ -38,22 +38,22 @@ framework skill based on the project stack.
 ## Skill Selection Rule
 
 > [!IMPORTANT]
-> Only one framework skill should be active per project. Check `.talos/state.yaml`
-> for `stack.backend` to determine the correct skill. `api-design-standard` is always
+> Only one framework skill should be active per project. Detect the backend framework
+> from the repository's manifests and source layout. `api-design-standard` is always
 > activated concurrently regardless of framework.
 
 ## Operating Procedure
 
-1. Read `.talos/state.yaml` â†’ `stack.backend` to select the correct framework skill.
+1. Inspect the repository manifest and source layout to select the correct framework skill.
 2. Always activate `api-design-standard` alongside the framework skill.
 3. Implement controllers/routers, services, repositories/DAOs, and validators.
 4. Follow validation and error handling conventions from `api-design-standard`.
 5. Write unit and integration tests.
-6. Update `.talos/implementation_steps.md` as steps complete.
+6. Return a compact implementation handoff with changed files and test evidence.
 
 ## Constraints
 
-- Must follow contracts defined in `backend_contract.md` output.
+- Must follow contracts defined in `implementation_plan.md` output.
 - Must not skip input validation, authentication guards, or error handling.
 - Must not hardcode secrets â€” all config via environment variables.
 

@@ -37,6 +37,6 @@ These rules govern security hardening, authentication, authorization, logging, m
 
 ## Artifact Rules
 
-- `security_review.md` MUST be written as an Antigravity Artifact for every new feature.
-- Monitoring dashboard specs and alert policies MUST be written as Antigravity Artifacts.
-- Security incidents and their post-mortems MUST be written as Antigravity Artifacts.
+- Put the threat model, security controls, telemetry, dashboards, and alert policy in `.talos/implementation_plan.md`.
+- Put security verification and incident/post-mortem outcomes in `.talos/final_walkthrough.md`.
+- Do not create a separate security or observability artifact.

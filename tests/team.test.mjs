@@ -114,8 +114,8 @@ test('new skills follow concise skill-creator frontmatter rules', () => {
   }
 });
 
-test('temporary task artifacts are not shipped in templates', () => {
-  for (const file of ['feature.md','solution.md','implementation_steps.md','security_review.md','test_strategy.md','pm_view.md','full_implementation.md']) {
+test('workspace state and legacy artifacts are not shipped in templates', () => {
+  for (const file of ['state.yaml','task.md','feature.md','solution.md','implementation_steps.md','security_review.md','test_strategy.md','pm_view.md','full_implementation.md']) {
     assert.equal(fs.existsSync(path.join(root, 'templates', 'core', file)), false);
   }
 });

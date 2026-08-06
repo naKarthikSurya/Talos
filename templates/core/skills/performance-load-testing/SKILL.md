@@ -72,7 +72,7 @@ export default function () {
 
 ## Operating Procedure
 
-1. Define the target RPS and latency thresholds from NFRs in `feature.md`.
+1. Define the target RPS and latency thresholds from NFRs in `implementation_plan.md`.
 2. Write the k6/Artillery script for the critical endpoint.
 3. Run baseline test against a clean environment.
 4. Ramp to target load and record results.
@@ -84,7 +84,7 @@ export default function () {
 ## Review Checklist
 
 - [ ] Load test covers the highest-traffic endpoint
-- [ ] Thresholds match NFRs in `feature.md`
+- [ ] Thresholds match NFRs in `implementation_plan.md`
 - [ ] Test runs in staging, not production
 - [ ] Results documented with comparison to baseline
 - [ ] Bottlenecks identified and remediated

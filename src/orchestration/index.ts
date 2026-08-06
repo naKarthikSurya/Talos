@@ -1,3 +1,4 @@
+export * from './artifacts.js';
 export * from './budget.js';
 export * from './capabilities.js';
 export * from './config.js';

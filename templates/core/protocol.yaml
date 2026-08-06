@@ -1,10 +1,6 @@
 name: Talos
 version: 1
 
-core:
-  stateFile: .talos/state.yaml
-  taskFile: .talos/task.md
-
 roles:
   - id: product-manager
     file: .talos/roles/product-manager.md
@@ -20,20 +16,6 @@ roles:
     file: .talos/roles/devops-engineer.md
   - id: security-engineer
     file: .talos/roles/security-engineer.md
-
-workflow:
-  default: full-cycle
-  stages:
-    - pm-analysis
-    - architecture
-    - implementation-plan
-    - backend
-    - frontend
-    - database
-    - qa
-    - security
-    - devops
-    - final-review
 
 safety:
   requireApprovalFor:

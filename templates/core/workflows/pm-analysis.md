@@ -38,7 +38,7 @@ Transform raw requirements into a structured, executable feature definition.
 - [ ] **Priority**: Are stories prioritized based on business value and technical complexity?
 
 After analyzing, provide:
-- **Consolidated Feature Spec**: The full content for `.talos/feature.md`.
+- **Implementation Plan Requirements**: Create or update the requirements, scope, acceptance criteria, and risks in `.talos/implementation_plan.md`.
 - **MVP vs Future List**: Clear separation of what's in and what's out.
 - **Risk Assessment**: Potential blockers or dependencies.
-- **Stakeholder Questions**: Clarifications needed before proceeding to design.
+- **Stakeholder Questions**: Ask unresolved material questions directly; do not create another artifact.

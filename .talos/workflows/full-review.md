@@ -42,7 +42,7 @@ Perform a comprehensive, multi-perspective project review. Follow this sequence 
 
 ---
 
-### Final Reporting Structure:
+### Final Reporting Structure in `.talos/final_walkthrough.md`:
 
 # Full Project Review Report
 

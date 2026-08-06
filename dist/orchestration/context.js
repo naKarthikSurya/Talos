@@ -31,7 +31,6 @@ export function buildContextPack(projectRoot, assignment, sources, limits) {
         `RULES:\n${sources.rules}`,
         `SKILLS:\n${sources.skills.join('\n')}`,
         `BUDGET: ${assignment.budget.tokenLimit} tokens; warning ${assignment.budget.warningPercent}%; stop ${assignment.budget.stopPercent}%; handoff ${assignment.budget.handoffTokenLimit}`,
-        `ARTIFACTS:\n${sources.artifacts.join('\n')}`,
         `UPSTREAM HANDOFFS:\n${sources.handoffs.join('\n')}`,
     ].join('\n\n');
     const untrustedContext = excerpts.join('\n\n');

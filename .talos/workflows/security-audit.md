@@ -38,8 +38,4 @@ Perform a deep-dive security audit and observability review to ensure the system
 - [ ] **Dashboards**: Are there visualizations for Error Rates, p99 Latency, and Throughput?
 - [ ] **Alert Triage**: Are alert thresholds tuned to avoid "alert fatigue"?
 
-After auditing, provide:
-- **Security Findings**: Ranked by severity with remediation steps.
-- **Observability Gaps**: Missing logs, metrics, or alerts.
-- **Sentry/Logging Config**: Specific code updates for better visibility.
-- **Audit Summary**: High-level security posture report.
+After auditing, update security controls, remediation, and observability design in `.talos/implementation_plan.md`. Put executed verification evidence and final findings in `.talos/final_walkthrough.md`. Do not create a separate security artifact.

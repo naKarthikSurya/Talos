@@ -40,7 +40,7 @@ Define the high-level technical solution, focusing on scalability, security, and
 - [ ] **Backup & Recovery**: RPO (Recovery Point Objective) and RTO (Recovery Time Objective) targets.
 
 After designing, provide:
-- **Solution Blueprint**: The content for `.talos/solution.md` or `ARCHITECTURE.md`.
-- **Diagrams**: Mermaid code for sequence and component diagrams.
+- **Solution Blueprint**: Update the architecture, contracts, and implementation approach in `.talos/implementation_plan.md`.
+- **Diagrams**: Embed only necessary Mermaid diagrams in that plan.
 - **Risk Registry**: Identified technical risks and proposed mitigations.
-- **ADRs**: Specific Architectural Decision Records for major choices.
+- **Decisions**: Record major choices as a concise section in the implementation plan, not as separate ADR artifacts.

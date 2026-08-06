@@ -41,5 +41,5 @@ These rules apply to all frontend implementation using React, Next.js, or Angula
 
 ## Artifact Rules
 
-- Implementation plans and component specs MUST be written as Antigravity Artifacts.
-- No UX deviation from the approved spec without a new UX review artifact.
+- Put implementation and component specifications in `.talos/implementation_plan.md`.
+- Update that plan for approved UX changes; do not create a separate UX review artifact.

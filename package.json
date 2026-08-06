@@ -11,16 +11,18 @@
     "dist/",
     "src/",
     "templates/",
-    ".talos/",
+    "observability/",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "tsc",
     "prepack": "npm run build",
-    "test": "node --check bin/cli.js && node --check dist/cli/index.js",
+    "test": "npm run build && node --check bin/cli.js && node --test tests/*.test.mjs",
     "pack:check": "npm pack --dry-run",
-    "sync": "node bin/cli.js sync"
+    "sync": "node bin/cli.js sync",
+    "dashboard": "node bin/cli.js dashboard",
+    "start": "node bin/cli.js start"
   },
   "repository": {
     "type": "git",
@@ -48,5 +50,17 @@
     "@types/node": "^26.1.1",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.221.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.221.0",
+    "@opentelemetry/resources": "^2.10.0",
+    "@opentelemetry/sdk-metrics": "^2.10.0",
+    "@opentelemetry/sdk-node": "^0.221.0",
+    "@opentelemetry/sdk-trace-base": "^2.10.0",
+    "@opentelemetry/semantic-conventions": "^1.43.0",
+    "zod": "^4.4.3"
   }
 }

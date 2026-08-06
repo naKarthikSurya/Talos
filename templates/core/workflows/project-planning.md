@@ -6,7 +6,7 @@ Read `.talos/agents.md`.
 
 Act as the **Project Manager (@project)**.
 
-Convert the approved `feature.md` into a structured, trackable development plan.
+Convert the current user objective into a concise, task-scoped development plan.
 
 ### Detailed Planning Checklist:
 
@@ -21,10 +21,10 @@ Convert the approved `feature.md` into a structured, trackable development plan.
 - [ ] **Risk Buffer**: Is there extra time allocated for high-risk or ambiguous tasks?
 - [ ] **Team Capacity**: Is the plan realistic given the current team bandwidth?
 
-#### 3. Documentation & Governance
-- [ ] **`task.md` Generation**: Create the initial TODO list for execution.
-- [ ] **`implementation_plan.md` Alignment**: Ensure the plan matches the technical strategy.
-- [ ] **State Tracking**: Update `.talos/state.json` to reflect the transition to "In Progress".
+#### 3. Direct Execution
+- [ ] **Bounded objective**: Ensure the plan matches the user's current request.
+- [ ] **Scope**: Identify the smallest file, role, and skill scope required.
+- [ ] **Task List**: Create or update `.talos/task_list.md`; do not create another tracking artifact.
 
 #### 4. Communication & Alignment
 - [ ] **Role Assignment**: Is it clear which role (@backend, @frontend, etc.) owns each task?
@@ -36,7 +36,7 @@ Convert the approved `feature.md` into a structured, trackable development plan.
 - [ ] **SETUP.md**: Are there new dependencies or environment variables to document?
 
 After planning, provide:
-- **Full Task List**: Copy-pasteable content for `.talos/tasks.md` or `task.md`.
+- **Full Task List**: The concise checklist in `.talos/task_list.md`.
 - **Milestone Summary**: Key dates or sequence of delivery.
 - **Resource Allocation**: Summary of which role is doing what.
 - **Dependency Map**: Visualization of task order.

@@ -46,5 +46,5 @@ These rules apply to all backend implementation regardless of framework (NestJS,
 
 ## Artifact Rules
 
-- `implementation_steps.md` MUST be written as an Antigravity Artifact before execution begins.
-- All API contracts must be documented in `backend_contract.md` Antigravity Artifact.
+- Keep the bounded execution checklist in `.talos/task_list.md`.
+- Keep API contracts in `.talos/implementation_plan.md`; do not create a separate contract artifact.

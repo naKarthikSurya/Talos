@@ -35,6 +35,6 @@ These rules govern bug fixing, refactoring, dependency management, and productio
 
 ## Artifact Rules
 
-- Post-mortems MUST be written as Antigravity Artifacts.
-- Refactoring plans and impact assessments MUST be written as Antigravity Artifacts.
-- Dependency upgrade plans for major versions MUST be written as Antigravity Artifacts.
+- Put refactoring, dependency, impact, and rollback plans in `.talos/implementation_plan.md`.
+- Put completed maintenance evidence and any post-mortem summary in `.talos/final_walkthrough.md`.
+- Do not create separate maintenance artifacts.

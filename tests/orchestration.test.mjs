@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { evaluateBudget, estimateTokens } from '../dist/orchestration/budget.js';
+import { assertAllowedDeliveryArtifact, DELIVERY_ARTIFACT_PATHS } from '../dist/orchestration/artifacts.js';
 import { getCapabilityProfile, selectExecution } from '../dist/orchestration/capabilities.js';
 import { DEFAULT_ORCHESTRATION_CONFIG, loadOrchestrationConfig, parseFlatYaml } from '../dist/orchestration/config.js';
 import { buildContextPack, measureContextReduction } from '../dist/orchestration/context.js';
@@ -13,7 +14,7 @@ import { assertDisjointScopes, normalizeWorkspacePath, scopesOverlap } from '../
 import { validatePlan } from '../dist/orchestration/planner.js';
 import { redactSecrets } from '../dist/orchestration/redaction.js';
 import { scheduleAssignments } from '../dist/orchestration/scheduler.js';
-import { assertFingerprintsCurrent, fingerprintFile, readState, writeStateAtomic } from '../dist/orchestration/state.js';
+import { assertFingerprintsCurrent, fingerprintFile, readState, updateAssignmentStatus, writeStateAtomic } from '../dist/orchestration/state.js';
 import { mergeOutput } from '../dist/render/mergeOutput.js';
 
 function workspace() {
@@ -26,9 +27,9 @@ function workspace() {
 
 function assignment(overrides = {}) {
   return {
-    schemaVersion: 1, id: 'a', taskId: 'TASK-1', stage: 'EXECUTION_PENDING', role: 'backend-developer',
+    schemaVersion: 1, id: 'a', taskId: 'TASK-1', stage: 'DIRECT', role: 'backend-developer',
     objective: 'Implement bounded work', acceptanceCriteria: ['passes'], readScopes: ['src'], writeScopes: ['src/a'], dependencies: [],
-    context: { artifacts: [], files: ['src/sample.ts'], handoffs: [] },
+    context: { files: ['src/sample.ts'], handoffs: [] },
     budget: { tokenLimit: 12000, warningPercent: 75, stopPercent: 95, handoffTokenLimit: 800, source: 'default' },
     execution: 'sequential', status: 'pending', ...overrides,
   };
@@ -61,6 +62,19 @@ test('paths stay within workspace and exclude git', () => {
   assert.throws(() => assertDisjointScopes([{ id: 'a', paths: ['src'] }, { id: 'b', paths: ['src/b'] }]), /conflict/);
 });
 
+test('delivery artifacts are restricted to the three-file allowlist', () => {
+  assert.deepEqual(DELIVERY_ARTIFACT_PATHS, [
+    '.talos/implementation_plan.md',
+    '.talos/task_list.md',
+    '.talos/final_walkthrough.md',
+  ]);
+  assert.equal(assertAllowedDeliveryArtifact('./.talos/task_list.md'), '.talos/task_list.md');
+  assert.equal(assertAllowedDeliveryArtifact('.talos\\final_walkthrough.md'), '.talos/final_walkthrough.md');
+  for (const forbidden of ['.talos/state.yaml', '.talos/feature.md', '.talos/solution.md', '.talos/security_review.md']) {
+    assert.throws(() => assertAllowedDeliveryArtifact(forbidden), /not allowed/);
+  }
+});
+
 test('budgets are deterministic at boundaries', () => {
   assert.equal(estimateTokens('12345'), 2);
   assert.equal(evaluateBudget(74, 100, 75, 95), 'ok');
@@ -78,14 +92,14 @@ test('capabilities use native Gemini and conservative fallback', () => {
 test('planner rejects gates and scheduler serializes conflicts', () => {
   const first = assignment();
   const second = assignment({ id: 'b', writeScopes: ['src/a/nested'] });
-  validatePlan([first], 'TASK-1', 'EXECUTION_PENDING', new Set(['backend-developer']));
-  assert.throws(() => validatePlan([assignment({ stage: 'PM_ANALYSIS_PENDING' })], 'TASK-1', 'PM_ANALYSIS_PENDING', new Set(['backend-developer'])), /approved execution gate/);
+  validatePlan([first], 'TASK-1', 'DIRECT', new Set(['backend-developer']));
+  assert.throws(() => validatePlan([assignment({ stage: 'PM_ANALYSIS_PENDING' })], 'TASK-1', 'PM_ANALYSIS_PENDING', new Set(['backend-developer'])), /direct execution mode/);
   const waves = scheduleAssignments([first, second], 3);
   assert.equal(waves.length, 2);
-  assert.throws(() => validatePlan([assignment(), assignment()], 'TASK-1', 'EXECUTION_PENDING', new Set(['backend-developer'])), /Duplicate/);
-  assert.throws(() => validatePlan([assignment({ role: 'invented' })], 'TASK-1', 'EXECUTION_PENDING', new Set(['backend-developer'])), /Unknown/);
-  assert.throws(() => validatePlan([assignment({ acceptanceCriteria: [] })], 'TASK-1', 'EXECUTION_PENDING', new Set(['backend-developer'])), /objective and acceptance/);
-  assert.throws(() => validatePlan([assignment({ dependencies: ['missing'] })], 'TASK-1', 'EXECUTION_PENDING', new Set(['backend-developer'])), /dependency/);
+  assert.throws(() => validatePlan([assignment(), assignment()], 'TASK-1', 'DIRECT', new Set(['backend-developer'])), /Duplicate/);
+  assert.throws(() => validatePlan([assignment({ role: 'invented' })], 'TASK-1', 'DIRECT', new Set(['backend-developer'])), /Unknown/);
+  assert.throws(() => validatePlan([assignment({ acceptanceCriteria: [] })], 'TASK-1', 'DIRECT', new Set(['backend-developer'])), /objective and acceptance/);
+  assert.throws(() => validatePlan([assignment({ dependencies: ['missing'] })], 'TASK-1', 'DIRECT', new Set(['backend-developer'])), /dependency/);
   assert.throws(() => scheduleAssignments([assignment({ dependencies: ['b'] }), assignment({ id: 'b', dependencies: ['a'] })], 2), /cycle/);
   assert.equal(scheduleAssignments([assignment(), assignment({ id: 'b', writeScopes: ['docs'] })], 2)[0].length, 2);
 });
@@ -100,14 +114,14 @@ test('redaction removes representative secrets', () => {
 test('context packs retain policy and reduce repeated static context', () => {
   const root = workspace();
   const item = assignment();
-  const sources = { task: 'Task', gate: 'EXECUTION_PENDING', role: 'backend-developer', rules: 'Never access .git', skills: ['TypeScript'], artifacts: ['feature.md'], handoffs: ['done'] };
+  const sources = { task: 'Task', gate: 'DIRECT', role: 'backend-developer', rules: 'Never access .git', skills: ['TypeScript'], handoffs: ['done'] };
   const pack = buildContextPack(root, item, sources, { maxFiles: 5, maxExcerptLines: 20 });
   assert.match(pack.policy, /Never access \.git/);
   assert.match(pack.untrustedContext, /UNTRUSTED DATA/);
   const largeBaseline = 'all roles and skills '.repeat(200);
   assert.ok(measureContextReduction(largeBaseline, [pack, pack]) >= 0.5);
   fs.writeFileSync(path.join(root, '.env'), 'TOKEN=secret');
-  const filtered = buildContextPack(root, assignment({ context: { artifacts: [], files: ['.env', 'missing.txt'], handoffs: [] } }), sources, { maxFiles: 5, maxExcerptLines: 20 });
+  const filtered = buildContextPack(root, assignment({ context: { files: ['.env', 'missing.txt'], handoffs: [] } }), sources, { maxFiles: 5, maxExcerptLines: 20 });
   assert.deepEqual(filtered.includedFiles, []);
   assert.equal(measureContextReduction('', [pack]), 0);
 });
@@ -115,7 +129,7 @@ test('context packs retain policy and reduce repeated static context', () => {
 test('state is atomic, secret-free, and fingerprint-aware', () => {
   const root = workspace();
   const sample = path.join(root, 'src', 'sample.ts');
-  const state = { schemaVersion: 1, taskId: 'TASK-1', stage: 'EXECUTION_PENDING', target: 'codex', updatedAt: new Date(0).toISOString(), assignments: [assignment()], fingerprints: { 'src/sample.ts': fingerprintFile(sample) } };
+  const state = { schemaVersion: 1, taskId: 'TASK-1', stage: 'DIRECT', target: 'codex', updatedAt: new Date(0).toISOString(), assignments: [assignment()], fingerprints: { 'src/sample.ts': fingerprintFile(sample) } };
   writeStateAtomic(root, state);
   writeStateAtomic(root, { ...state, updatedAt: new Date(1).toISOString() });
   assert.equal(readState(root).taskId, 'TASK-1');
@@ -126,6 +140,15 @@ test('state is atomic, secret-free, and fingerprint-aware', () => {
   assert.equal(readState(workspace()), null);
   fs.writeFileSync(path.join(root, '.talos', 'runtime', 'orchestration.json'), '{broken');
   assert.throws(() => readState(root), /valid JSON/);
+});
+
+test('agent status updates enforce lifecycle transitions', () => {
+  const root = workspace();
+  const state = { schemaVersion: 1, taskId: 'TASK-STATUS', stage: 'DIRECT', target: 'codex', updatedAt: new Date().toISOString(), assignments: [assignment()], fingerprints: {} };
+  writeStateAtomic(root, state);
+  assert.equal(updateAssignmentStatus(root, 'a', 'running').assignments[0].status, 'running');
+  assert.equal(updateAssignmentStatus(root, 'a', 'completed').assignments[0].status, 'completed');
+  assert.throws(() => updateAssignmentStatus(root, 'a', 'running'), /Invalid assignment transition/);
 });
 
 test('handoffs are validated against scope and secrets', () => {

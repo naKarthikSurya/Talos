@@ -1,11 +1,11 @@
 import { OrchestrationError } from './errors.js';
 import { assertDisjointScopes } from './paths.js';
-export const APPROVED_EXECUTION_STAGES = new Set(['EXECUTION_PENDING']);
+export const APPROVED_EXECUTION_STAGES = new Set(['DIRECT']);
 export function validateAssignment(assignment, taskId, stage, knownRoles) {
     if (assignment.schemaVersion !== 1)
         throw new OrchestrationError('INVALID_SCHEMA', 'Unsupported assignment schema');
     if (assignment.taskId !== taskId || assignment.stage !== stage || !APPROVED_EXECUTION_STAGES.has(stage)) {
-        throw new OrchestrationError('GATE_NOT_APPROVED', 'Assignment does not match an approved execution gate');
+        throw new OrchestrationError('INVALID_SCHEMA', 'Assignment does not match the direct execution mode');
     }
     if (!knownRoles.has(assignment.role))
         throw new OrchestrationError('INVALID_SCHEMA', 'Unknown assignment role');

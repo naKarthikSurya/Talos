@@ -37,5 +37,5 @@ These rules govern schema design, migrations, query optimization, and data integ
 
 ## Artifact Rules
 
-- Database schema changes, index strategies, and migration plans MUST be documented as Antigravity Artifacts.
-- No schema change may be applied to production without an artifact documenting the rollback plan.
+- Put schema changes, index strategy, migration sequence, and rollback plan in `.talos/implementation_plan.md`.
+- Record migration results in `.talos/final_walkthrough.md`; do not create a separate database artifact.

@@ -2,7 +2,7 @@
 name: user-story-definition
 description: >
   Writes well-formed user stories with acceptance criteria, edge cases, and definition of
-  done. Produces the story backlog section of feature.md for downstream development and QA.
+  done. Produces the story backlog section of implementation_plan.md for downstream development and QA.
 ---
 
 # User Story Definition Skill

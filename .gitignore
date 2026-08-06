@@ -57,3 +57,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Talos local runtime and MCP inventory
+.talos/runtime/
+.talos/mcp/servers.json

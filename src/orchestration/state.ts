@@ -4,6 +4,7 @@ import path from 'node:path';
 import { OrchestrationError } from './errors.js';
 import { assertSecretFree } from './redaction.js';
 import { OrchestrationState } from './types.js';
+import type { AssignmentStatus } from './types.js';
 
 export function fingerprintFile(filePath: string): string {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -46,4 +47,27 @@ export function assertFingerprintsCurrent(projectRoot: string, fingerprints: Rec
     const absolute = path.join(projectRoot, relative);
     if (!fs.existsSync(absolute) || fingerprintFile(absolute) !== expected) throw new OrchestrationError('STALE_STATE', `Scoped input changed: ${relative}`);
   }
+}
+
+const STATUS_TRANSITIONS: Record<AssignmentStatus, AssignmentStatus[]> = {
+  pending: ['running', 'blocked', 'failed'],
+  running: ['paused', 'completed', 'failed', 'blocked'],
+  paused: ['running', 'failed', 'blocked'],
+  blocked: ['running', 'failed'],
+  completed: [],
+  failed: [],
+};
+
+export function updateAssignmentStatus(projectRoot: string, assignmentId: string, status: AssignmentStatus): OrchestrationState {
+  const state = readState(projectRoot);
+  if (!state) throw new OrchestrationError('INVALID_SCHEMA', 'No active orchestration state');
+  const assignment = state.assignments.find(item => item.id === assignmentId);
+  if (!assignment) throw new OrchestrationError('INVALID_SCHEMA', `Unknown assignment: ${assignmentId}`);
+  if (assignment.status !== status && !STATUS_TRANSITIONS[assignment.status].includes(status)) {
+    throw new OrchestrationError('INVALID_SCHEMA', `Invalid assignment transition: ${assignment.status} -> ${status}`);
+  }
+  assignment.status = status;
+  state.updatedAt = new Date().toISOString();
+  writeStateAtomic(projectRoot, state);
+  return state;
 }

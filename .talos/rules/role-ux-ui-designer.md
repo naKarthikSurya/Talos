@@ -33,5 +33,5 @@ These rules govern user experience flows, UI component design, and responsive la
 
 ## Artifact Rules
 
-- UX flow diagrams, component specs, and responsive breakpoint requirements MUST be created as Antigravity Artifacts.
-- No UX decisions should be communicated verbally only — all specs must be written artifacts.
+- Put UX flows, component specs, and responsive requirements in `.talos/implementation_plan.md`.
+- Do not create a separate UX artifact; summarize implemented UX evidence in `.talos/final_walkthrough.md`.

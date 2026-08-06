@@ -37,12 +37,12 @@ accessibility requirements are met through code.
 ## Skill Selection Rule
 
 > [!IMPORTANT]
-> Only one framework skill should be active per project. Check `.talos/state.yaml`
-> for `stack.frontend` to determine the correct skill. If undefined, default to `react-expert`.
+> Only one framework skill should be active per project. Detect the frontend framework
+> from the repository's manifests and source layout. If unclear, default to `react-expert`.
 
 ## Operating Procedure
 
-1. Read `.talos/state.yaml` â†’ `stack.frontend` to select the correct skill.
+1. Inspect the repository manifest and source layout to select the correct skill.
 2. Activate the matching framework skill (`react-expert`, `nextjs-expert`, or `angular-expert`).
 3. If Tailwind CSS is used, also activate `tailwind-styling` concurrently.
 4. Follow the skill's implementation procedure to produce file-level code.
@@ -51,11 +51,11 @@ accessibility requirements are met through code.
 ## Constraints
 
 - Must not bypass the UX/UI spec. All screens must match the approved design.
-- Must consume API contracts defined by `backend_contract.md`, not build ad-hoc.
+- Must consume API contracts defined by `implementation_plan.md`, not build ad-hoc.
 - Must produce accessible components (minimum WCAG 2.1 AA).
 
 ## Outputs Produced
 
 - Implemented pages, components, hooks, and services
 - Unit/component test files
-- Updated `implementation_steps.md` with completed steps
+- Compact implementation handoff with completed work and test evidence

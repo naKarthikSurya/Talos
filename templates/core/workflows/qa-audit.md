@@ -38,8 +38,4 @@ Perform a rigorous quality audit to identify bugs, regressions, and unhandled ed
 - [ ] **Response Time**: Are API responses consistently under the defined SLA (e.g., <200ms)?
 - [ ] **Pagination**: Is pagination implemented for lists to prevent large data transfers?
 
-After auditing, provide:
-- **Bug List**: Grouped by severity (Critical, High, Medium, Low).
-- **Missing Test Cases**: Scenarios that are not currently covered by automated tests.
-- **Reliability Risks**: Potential points of failure under stress.
-- **Verification Result**: Pass/Fail against the requirements in `feature.md`.
+After auditing, update the test strategy and unresolved risks in `.talos/implementation_plan.md`. Put executed test evidence, defects, and the final pass/fail result in `.talos/final_walkthrough.md`. Do not create a separate QA artifact.

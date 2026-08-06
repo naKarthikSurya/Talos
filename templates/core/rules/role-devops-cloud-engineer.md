@@ -39,4 +39,4 @@ These rules govern containerization, CI/CD pipelines, infrastructure provisionin
 ## Artifact Rules
 
 - Infrastructure configurations, Dockerfiles, and pipeline definitions are version-controlled alongside application code.
-- Deployment runbooks and rollback procedures MUST be written as Antigravity Artifacts.
+- Put deployment and rollback procedures in `.talos/implementation_plan.md`; record release results in `.talos/final_walkthrough.md`.

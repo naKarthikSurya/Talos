@@ -21,7 +21,6 @@ export async function doctorCommand() {
         }
     };
     const hasTalos = checkExists('.talos', '.talos directory');
-    checkExists('.talos/state.yaml', '.talos/state.yaml');
     checkExists('.talos/protocol.yaml', '.talos/protocol.yaml');
     if (hasTalos) {
         try {

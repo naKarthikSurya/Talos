@@ -56,3 +56,26 @@ export function assertFingerprintsCurrent(projectRoot, fingerprints) {
             throw new OrchestrationError('STALE_STATE', `Scoped input changed: ${relative}`);
     }
 }
+const STATUS_TRANSITIONS = {
+    pending: ['running', 'blocked', 'failed'],
+    running: ['paused', 'completed', 'failed', 'blocked'],
+    paused: ['running', 'failed', 'blocked'],
+    blocked: ['running', 'failed'],
+    completed: [],
+    failed: [],
+};
+export function updateAssignmentStatus(projectRoot, assignmentId, status) {
+    const state = readState(projectRoot);
+    if (!state)
+        throw new OrchestrationError('INVALID_SCHEMA', 'No active orchestration state');
+    const assignment = state.assignments.find(item => item.id === assignmentId);
+    if (!assignment)
+        throw new OrchestrationError('INVALID_SCHEMA', `Unknown assignment: ${assignmentId}`);
+    if (assignment.status !== status && !STATUS_TRANSITIONS[assignment.status].includes(status)) {
+        throw new OrchestrationError('INVALID_SCHEMA', `Invalid assignment transition: ${assignment.status} -> ${status}`);
+    }
+    assignment.status = status;
+    state.updatedAt = new Date().toISOString();
+    writeStateAtomic(projectRoot, state);
+    return state;
+}

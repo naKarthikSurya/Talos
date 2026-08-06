@@ -32,6 +32,6 @@ These rules govern high-level technical design, architecture decisions, and scal
 
 ## Artifact Rules
 
-- `solution.md` MUST be produced as an Antigravity Artifact — NOT as a loose file.
-- Architecture diagrams must be embedded in the artifact using Mermaid diagrams.
-- All architecture decisions must be written before implementation planning begins.
+- Put architecture decisions, contracts, and necessary Mermaid diagrams in `.talos/implementation_plan.md`.
+- Do not create a separate solution, contract, ADR, or architecture artifact.
+- Record only material decisions needed for implementation.
